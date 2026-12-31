@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {createRoot} from 'react-dom/client';
+import Station from './Station.jsx';
 import {Area, AreaChart, Bar, BarChart, Line, LineChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
 import './styles.css';
 
@@ -13,8 +14,7 @@ const query = new URLSearchParams(window.location.search);
 const shot = query.get('shot');
 if(shot) document.body.classList.add('capture');
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');
-const initialTab = ['continuous','discrete','resource','comparison','demo'].includes(query.get('view')) ? query.get('view') : 'continuous';
-const demoCars = [{name:'EV-101',energy:18},{name:'EV-102',energy:12},{name:'EV-103',energy:16},{name:'EV-104',energy:9}];
+const initialTab = ['continuous','discrete','resource','comparison'].includes(query.get('view')) ? query.get('view') : 'station';
 
 function Plot({title, data, series, bars=false}) {
   if(shot && shot!==slug(title)) return null;
@@ -25,29 +25,6 @@ function Plot({title, data, series, bars=false}) {
       {series.map(([key,label],i)=>bars?<Bar key={key} dataKey={key} name={label} fill={colors[i%colors.length]} isAnimationActive={false}/>:
         <Line key={key} type="linear" dataKey={key} name={label} stroke={colors[i%colors.length]} dot={false} isAnimationActive={false}/>)}
     </Chart></ResponsiveContainer></div></div>;
-}
-
-function Demo() {
-  const [queue,setQueue]=useState(query.has('sample')?demoCars.slice(2):[]),[name,setName]=useState(''),[energy,setEnergy]=useState(12);
-  const [guns,setGuns]=useState(query.has('sample')?demoCars.slice(0,2):[null,null]);
-  function assign(q,g) {
-    const next=[...g]; const waiting=[...q];
-    for(let i=0;i<2;i++) if(!next[i] && waiting.length) next[i]=waiting.shift();
-    setGuns(next);setQueue(waiting);
-  }
-  function add(e) {
-    e.preventDefault(); if(!name.trim() || energy<=0) return;
-    assign([...queue,{name:name.trim(),energy:Number(energy)}],guns);setName('');
-  }
-  function complete(i) {const next=[...guns];next[i]=null;assign(queue,next);}
-  return <section className="card"><h2>Two-gun station · Demo</h2>
-    <p>Interactive queue demonstration. These entries are separate from the research results.</p>
-    <form onSubmit={add} className="form-row"><input required placeholder="Vehicle name" value={name} onChange={e=>setName(e.target.value)}/>
-      <input type="number" min="1" value={energy} onChange={e=>setEnergy(e.target.value)}/><button className="btn primary">Add vehicle</button></form>
-    <div className="guns">{guns.map((g,i)=><article className="card" key={i}><h3>Gun {i+1}</h3>
-      {g?<><p>{g.name} · {g.energy} kWh</p><button className="btn" onClick={()=>complete(i)}>Complete</button></>:<p>Free</p>}</article>)}</div>
-    <h3>Waiting queue</h3>{queue.length?queue.map((g,i)=><p key={i}>{g.name} · {g.energy} kWh</p>):<p>Empty</p>}
-  </section>;
 }
 
 function App() {
@@ -79,9 +56,9 @@ function App() {
   const stats=summary?.settings[setting]?.stats;
   function table(rows,columns) {return <div className="table-wrap"><table><thead><tr>{columns.map(c=><th key={c[0]}>{c[1]}</th>)}</tr></thead>
     <tbody>{rows.map((r,i)=><tr key={i}>{columns.map(c=><td key={c[0]}>{typeof r[c[0]]==='number'?fmt(r[c[0]]):String(r[c[0]]??'—')}</td>)}</tr>)}</tbody></table></div>}
-  return <main className="study-app"><header><div className="label">EV charging research</div>
-    <h1>Feasibility-first study</h1><p>Results loaded from saved study files.</p></header>
-    <nav className="study-nav">{[['continuous','ACN sessions'],['discrete','Quantum benchmark'],['resource','225-home simulation'],['comparison','Paper comparison'],['demo','Two-gun demo']].map(([id,label])=>
+  return <main className="study-app"><header><div className="label">EV charging</div>
+    <h1>Feasibility-first dashboard</h1><p>Station scheduling and research results.</p></header>
+    <nav className="study-nav">{[['station','Two-gun station'],['continuous','ACN sessions'],['discrete','Quantum benchmark'],['resource','225-home simulation'],['comparison','Paper comparison']].map(([id,label])=>
       <button key={id} className={'btn '+(tab===id?'primary':'')} onClick={()=>setTab(id)}>{label}</button>)}</nav>
     {error&&<p role="alert">{error}</p>}
     {tab==='continuous'&&<section>
@@ -130,7 +107,7 @@ function App() {
       {comparison&&<Plot bars title="Weekday peak reduction · paper and new (%)" data={comparison.rows.filter(r=>r.result.startsWith('T3 ')&&r.result.endsWith('reduction weekdays')).map(r=>({label:r.result.split(' ')[1],paper:r.paper,new:r.new}))} series={[['paper','Paper'],['new','New']]}/>}
       {comparison?table(comparison.rows,
       [['result','Result'],['paper','Paper'],['new','New'],['difference','Difference'],['unit','Unit']]):<p>Comparison pending.</p>}</section>}
-    {tab==='demo'&&<Demo/>}
+    {tab==='station'&&<Station/>}
   </main>;
 }
 createRoot(document.getElementById('root')).render(<App/>);

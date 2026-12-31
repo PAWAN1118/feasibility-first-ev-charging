@@ -29,3 +29,16 @@
 .capture .study-app section.card:has(form) .card{display:block}
 .capture .study-app section.card:has(form) article{display:block}
 .capture .study-app section.card:has(form) > h2{display:block}
+.station-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:24px 0}
+.station-heading h2{font-size:28px;letter-spacing:0;text-transform:none;margin:4px 0}
+.station-heading p,.station-view .card>p{color:var(--muted)}
+.station-clock small{display:block;font:500 12px var(--body);color:var(--muted);margin-top:5px}
+.station-view .station-grid{grid-template-columns:minmax(260px,340px) minmax(0,1fr)}
+.station-view .form-field label{display:block;width:100%}
+.station-view .form-field input,.station-view .form-field select{display:block;margin-top:5px}
+.station-view .metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.station-view>.btn{margin-top:20px}
+.station-view .gun-card{min-height:180px}
+.station-view .stack{min-width:0}
+@media(max-width:820px){.station-view .station-grid,.station-view .metric-grid{grid-template-columns:1fr 1fr}.station-view .station-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.station-view .metric-grid,.station-view .form-row{grid-template-columns:1fr}}
