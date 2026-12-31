@@ -28,3 +28,4 @@
 .capture .study-app section.card:has(form) {display:block!important}
 .capture .study-app section.card:has(form) .card{display:block}
 .capture .study-app section.card:has(form) article{display:block}
+.capture .study-app section.card:has(form) > h2{display:block}

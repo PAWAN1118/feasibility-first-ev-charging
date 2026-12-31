@@ -22,7 +22,7 @@ function Plot({title, data, series, bars=false}) {
   return <div className="card chart-card"><h2>{title}</h2><div className="chartbox">
     <ResponsiveContainer width="100%" height="100%"><Chart data={data} margin={{top:12,right:24,bottom:12,left:8}}>
       <CartesianGrid stroke="#374151" vertical={false}/><XAxis dataKey="label"/><YAxis/><Tooltip/><Legend/>
-      {series.map(([key,label],i)=>bars?<Bar key={key} dataKey={key} name={label} fill={colors[i%colors.length]}/>:
+      {series.map(([key,label],i)=>bars?<Bar key={key} dataKey={key} name={label} fill={colors[i%colors.length]} isAnimationActive={false}/>:
         <Line key={key} type="linear" dataKey={key} name={label} stroke={colors[i%colors.length]} dot={false} isAnimationActive={false}/>)}
     </Chart></ResponsiveContainer></div></div>;
 }
